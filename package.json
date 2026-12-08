@@ -30,7 +30,12 @@
     "three": "0.187.0"
   },
   "author": "Masq contributors",
-  "homepage": "https://github.com/",
+  "homepage": "https://github.com/maaj1307/masq",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maaj1307/masq.git"
+  },
+  "bugs": "https://github.com/maaj1307/masq/issues",
   "keywords": [
     "webcam",
     "face-filter",

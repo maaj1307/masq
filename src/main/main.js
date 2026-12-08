@@ -16,7 +16,7 @@ const TRAY_ICON = path.join(APP_ROOT, 'src', 'renderer', 'assets', 'tray.png');
 // Links the UI may open in the user's browser. Nothing else can be opened.
 const EXTERNAL_LINKS = {
   obs: 'https://obsproject.com/download',
-  repo: 'https://github.com/',
+  repo: 'https://github.com/maaj1307/masq',
   'camera-privacy': 'ms-settings:privacy-webcam',
 };
 

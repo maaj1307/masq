@@ -33,7 +33,7 @@ access at all: your camera never leaves the machine.
 
 1. Install **[OBS Studio](https://obsproject.com/)** (free, open source). Masq uses the virtual
    camera driver that comes with it. You never need to open OBS.
-2. Download `Masq-Setup-x.y.z.exe` from the Releases page and run it. The installer is
+2. Download `Masq-Setup-x.y.z.exe` from the [Releases page](https://github.com/maaj1307/masq/releases) and run it. The installer is
    per-user and needs no administrator rights.
 3. Open Masq, choose a lens and click **Go live**.
 4. In your video app, select **OBS Virtual Camera** as the camera.
