@@ -61,6 +61,8 @@ integrity validation on, `OnlyLoadAppFromAsar` on, and extra `file://` privilege
 packaged Masq cannot be repurposed as a general Node.js runtime.
 
 ### Supply chain
+- GitHub Actions are pinned to full commit SHAs, and Dependabot keeps them updated. Release
+  builds don't use a dependency cache, and only the release job can write to the repository.
 - `.npmrc` sets `ignore-scripts=true`, so no dependency runs code during install.
   `save-exact=true` pins exact versions, and `package-lock.json` is committed.
 - There is one runtime dependency (`koffi`). It ships prebuilt, MIT-licensed binaries, so nothing
@@ -104,8 +106,23 @@ signed to give users the smoothest experience. Options:
 - **SignPath Foundation.** Free code signing for qualifying open-source projects.
 - **OV/EV certificate.** Set `CSC_LINK` and `CSC_KEY_PASSWORD` when running `npm run dist`.
 
-Each release should also publish the installer's SHA-256 hash so users can verify their download:
+## Verifying a download
+
+Each release includes `SHA256SUMS.txt`. Compare it with the file you downloaded:
 
 ```powershell
 Get-FileHash .\Masq-Setup-1.0.0.exe -Algorithm SHA256
 ```
+
+From version 1.0.1 onward, installers are built by the `Release` GitHub Actions workflow from
+the tagged source, not on a personal computer. Each one carries a signed
+[build provenance attestation](https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations).
+With the [GitHub CLI](https://cli.github.com/), you can prove the file came from this
+repository's workflow:
+
+```powershell
+gh attestation verify .\Masq-Setup-1.0.1.exe --repo maaj1307/masq
+```
+
+Version 1.0.0 was built locally before this workflow existed, so it has a checksum but no
+attestation.

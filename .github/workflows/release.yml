@@ -1,0 +1,90 @@
+name: Release
+
+# Builds the Windows installer from the tagged source on GitHub's own runners,
+# so every published binary can be traced back to a commit in this repository.
+#
+#   git tag v1.2.3 && git push origin v1.2.3   -> builds and creates a DRAFT release
+#   Actions tab -> Release -> Run workflow     -> test build only (artifact, no release)
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write      # create the draft release
+      id-token: write      # sign the build provenance attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No dependency cache in release builds, so a poisoned cache can't reach a release.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Check the tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - name: Install (no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: Vendor and verify pinned assets
+        run: node scripts/vendor.mjs
+
+      - name: Build installer (runs all integrity and hardening checks first)
+        run: npm run dist
+
+      - name: Write checksums
+        shell: bash
+        working-directory: dist
+        run: |
+          sha256sum Masq-Setup-*.exe | sed 's/ \*/  /' > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/Masq-Setup-*.exe
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Masq-Setup
+          path: |
+            dist/Masq-Setup-*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/Masq-Setup-*.exe dist/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" \
+            --draft --verify-tag \
+            --title "Masq ${GITHUB_REF_NAME#v}" \
+            --generate-notes

@@ -114,3 +114,26 @@ Unknown keys and out-of-range values are rejected. Colours are always `#RRGGBB`.
 - New part types go in `src/renderer/engine/parts.js`, with their allowed parameters in
   `lens-schema.js`.
 - Never add code that makes network requests.
+
+## Releasing (maintainers)
+
+Releases are built by GitHub Actions, never on a personal computer.
+
+1. Bump `version` in `package.json`, for example to `1.0.1`, and commit it to `main`.
+2. Tag the commit and push the tag:
+
+   ```powershell
+   git tag v1.0.1
+   ```
+
+   ```powershell
+   git push origin v1.0.1
+   ```
+
+3. The **Release** workflow checks that the tag matches `package.json`, then runs every check.
+   It builds the installer, writes `SHA256SUMS.txt`, attests the build's provenance, and opens a
+   **draft** release.
+4. Download the installer from the draft, try it, edit the release notes, then click **Publish**.
+
+To do a test build without releasing, go to **Actions → Release → Run workflow**. The installer
+is attached to the run as an artifact.

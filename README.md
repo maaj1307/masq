@@ -71,6 +71,9 @@ npm run dist      # build the NSIS installer into dist/
 `src/renderer/vendor` and checks every file against the SHA-256 pins in
 `vendor.lock.json`. A mismatch stops the build.
 
+Official installers are built by GitHub Actions from tagged source and come with a
+checksum and a build provenance attestation. See [SECURITY.md](SECURITY.md#verifying-a-download).
+
 > Tip: if the project lives inside a OneDrive folder, mark it "Always keep on this device" or
 > move it elsewhere. Syncing `node_modules` makes installs slow.
 
