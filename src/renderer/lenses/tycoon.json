@@ -1,0 +1,15 @@
+{
+  "id": "tycoon",
+  "name": "The Tycoon",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Golden swoop, permanent tan, extra-long tie. Open wide for wind.",
+  "tags": ["parody", "hair", "suit"],
+  "swatch": ["#E8B64A", "#C1121F", "#1B2336"],
+  "face": { "tint": "#FFB277", "tintStrength": 0.42, "eyeRings": 0.55 },
+  "parts": [
+    { "type": "tie", "color": "#C1121F", "length": 2.9 },
+    { "type": "hair.swoop", "color": "#E8B64A" }
+  ],
+  "grade": { "mode": "warm", "vignette": 0.2 }
+}

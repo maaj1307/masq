@@ -1,0 +1,11 @@
+{
+  "id": "avo",
+  "name": "Avo",
+  "kind": "character",
+  "category": "characters",
+  "description": "Half an avocado. Smile and watch it blush.",
+  "tags": ["food", "avocado", "cute"],
+  "swatch": ["#D9F6CF", "#6E9B34"],
+  "character": { "body": "avocado", "color": "#2F4A1C" },
+  "scene": "mint"
+}

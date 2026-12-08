@@ -1,0 +1,11 @@
+{
+  "id": "nutty",
+  "name": "Nutty",
+  "kind": "character",
+  "category": "characters",
+  "description": "A peanut in its shell, with all of your expressions.",
+  "tags": ["food", "peanut", "funny"],
+  "swatch": ["#F6D9A6", "#C99561"],
+  "character": { "body": "peanut", "color": "#D8B07C" },
+  "scene": "caramel"
+}

@@ -1,0 +1,58 @@
+# Windows packaging for Masq. No code signing is configured here (see README:
+# "Code signing" for SignPath / Azure Trusted Signing). No packers, no obfuscation.
+appId: dev.masq.app
+productName: Masq
+copyright: Copyright © 2026 Masq contributors
+directories:
+  output: dist
+  buildResources: build
+asar: true
+asarUnpack:
+  - "**/*.node"
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+files:
+  - package.json
+  - LICENSE
+  - src/main/**
+  - src/preload/**
+  - src/renderer/**
+  - assets/models/**
+  - "!src/renderer/test{,/**}"
+  - "!**/*.map"
+  - "!**/node_modules/koffi/{doc,vendor,lib}{,/**}"
+  - "!**/node_modules/@koromix/**/*.lib"
+  - "!**/node_modules/koffi/src/koffi/CMakeLists.txt"
+  - "!**/node_modules/koffi/src/koffi/src/**/*.{cc,hh,c,h,S,asm,inc,def,py}"
+  - "!**/node_modules/@koromix/koffi-{linux,darwin,freebsd,openbsd,musl,win32-ia32,win32-arm64}*{,/**}"
+# Electron Fuses: switch off features an attacker could abuse in a shipped app.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  executableName: Masq
+  legalTrademarks: ""
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Masq
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  uninstallDisplayName: Masq
+  deleteAppDataOnUninstall: false
+  artifactName: Masq-Setup-${version}.exe

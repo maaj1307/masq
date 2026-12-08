@@ -1,0 +1,17 @@
+{
+  "id": "captain",
+  "name": "Captain",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Tricorn hat, eyepatch, gold hoop and a salt-weathered beard.",
+  "tags": ["pirate", "hat", "beard"],
+  "swatch": ["#2B1D14", "#D9AE52", "#1C1A1F"],
+  "parts": [
+    { "type": "hat.tricorn", "color": "#1C1A1F", "trim": "#D9AE52" },
+    { "type": "eyepatch", "color": "#141214" },
+    { "type": "beard", "style": "short", "color": "#3A2516" },
+    { "type": "mustache", "color": "#3A2516", "curl": 0.35, "width": 1.0 },
+    { "type": "earring", "color": "#E5BE5C" }
+  ],
+  "grade": { "mode": "warm", "grain": 0.15, "vignette": 0.3 }
+}

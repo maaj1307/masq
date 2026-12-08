@@ -1,0 +1,18 @@
+{
+  "src/renderer/vendor/three/three.module.js": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+  "src/renderer/vendor/three/three.core.js": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+  "src/renderer/vendor/three/addons/RoomEnvironment.js": "8cfb7183f08726374d587440856bfd15e21c11c44142ce1961fa9ab9d130b27b",
+  "src/renderer/vendor/three/addons/BufferGeometryUtils.js": "1c65f27ba43725dfb8088769bad9ac79d4e802e06e176411d38eec5da49fd90d",
+  "src/renderer/vendor/three/LICENSE": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+  "src/renderer/vendor/mediapipe/vision_bundle.mjs": "3fafd86d571630b39ca04db9b4c86e78b08cee5aade8896f67e6adc806c058f6",
+  "src/renderer/vendor/mediapipe/wasm/vision_wasm_internal.js": "63ccda62678e13d5070d638e067406717c299a6e72936979d7c6efc4ae9c272d",
+  "src/renderer/vendor/mediapipe/wasm/vision_wasm_internal.wasm": "c17c385bfc0000852dacf350f92c19a0e4bc353c2e17d96a866259bc9f68fe8e",
+  "src/renderer/vendor/mediapipe/LICENSE": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+  "src/renderer/vendor/fonts/inter-latin-wght-normal.woff2": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+  "src/renderer/vendor/fonts/LICENSE-inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+  "src/renderer/vendor/fonts/instrument-serif-latin-400-normal.woff2": "5eb09b5ac0e28b67c2f041c8ba6d244604ca0c0980d65912ab2d47fed84ddc31",
+  "src/renderer/vendor/fonts/instrument-serif-latin-400-italic.woff2": "5a51946dfffa82972bc98745359c46761515641fda557c25116459a9f83da4a7",
+  "src/renderer/vendor/fonts/LICENSE-instrument-serif.txt": "b6106a757902d2d412e09d94dc4a226fe3da80485208a98003969f1b8b6b1d74",
+  "assets/models/face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+  "assets/models/selfie_segmenter.tflite": "191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b"
+}

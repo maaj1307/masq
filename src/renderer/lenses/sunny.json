@@ -1,0 +1,11 @@
+{
+  "id": "sunny",
+  "name": "Sunny",
+  "kind": "character",
+  "category": "characters",
+  "description": "Freshly hatched, still wearing a bit of shell.",
+  "tags": ["food", "egg", "cute"],
+  "swatch": ["#BEE1FF", "#F4ECDF"],
+  "character": { "body": "egg", "color": "#F4ECDF" },
+  "scene": "sky"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "action-hero",
+  "name": "Action Hero",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Mirrored aviators, a battle headband and two days of stubble.",
+  "tags": ["parody", "movie", "glasses"],
+  "swatch": ["#E07A2E", "#1E5560", "#C8102E"],
+  "face": { "stubble": "#241C17", "stubbleStrength": 1 },
+  "parts": [
+    { "type": "band.head", "color": "#C8102E" },
+    { "type": "glasses.aviator", "frame": "#D8B06A", "lens": "#B8762E" },
+    { "type": "bandage" }
+  ],
+  "grade": { "mode": "cinematic", "grain": 0.25, "vignette": 0.35 }
+}

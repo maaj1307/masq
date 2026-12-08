@@ -1,0 +1,16 @@
+{
+  "id": "archmage",
+  "name": "Archmage",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Starry hat and a beard to your belt. Open your mouth to cast sparks.",
+  "tags": ["fantasy", "hat", "beard", "magic"],
+  "swatch": ["#1D2A6B", "#F2CF6B", "#EDEBF2"],
+  "parts": [
+    { "type": "hat.wizard", "color": "#1D2A6B", "accent": "#F2CF6B" },
+    { "type": "beard", "style": "long", "color": "#DAD5DE" },
+    { "type": "mustache", "color": "#DAD5DE", "curl": -0.35, "width": 1.1, "thickness": 1.7 },
+    { "type": "sparkles", "color": "#FFE6A6" }
+  ],
+  "grade": { "mode": "cool", "vignette": 0.3 }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "majesty",
+  "name": "Your Majesty",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Jewelled crown and ermine collar. Raise your brows to show off.",
+  "tags": ["royal", "crown", "fancy"],
+  "swatch": ["#E9C25E", "#8E1330", "#F6F1EA"],
+  "face": { "blush": "#FF7A8A", "blushStrength": 0.6 },
+  "parts": [
+    { "type": "collar.ermine", "color": "#8E1330" },
+    { "type": "crown", "color": "#E9C25E", "gem": "#C3102F", "velvet": "#8E1330" }
+  ],
+  "grade": { "mode": "warm", "vignette": 0.25 }
+}

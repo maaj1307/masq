@@ -1,0 +1,15 @@
+{
+  "id": "silver-screen",
+  "name": "Silver Screen",
+  "kind": "costume",
+  "category": "costumes",
+  "description": "Top hat, waxed moustache and monocle, straight from a 1920s reel.",
+  "tags": ["vintage", "movie", "hat"],
+  "swatch": ["#E9E4DA", "#1A1A1C"],
+  "parts": [
+    { "type": "hat.top", "color": "#121114", "band": "#2A2A2E", "height": 1.3 },
+    { "type": "mustache", "color": "#1B1512", "curl": 1, "width": 1.05 },
+    { "type": "monocle", "frame": "#E0BA62" }
+  ],
+  "grade": { "mode": "mono", "grain": 0.55, "vignette": 0.6, "flicker": true }
+}

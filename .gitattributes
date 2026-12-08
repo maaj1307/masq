@@ -1,0 +1,7 @@
+# Normalise line endings so hashes and diffs are identical on every OS.
+* text=auto eol=lf
+*.task binary
+*.tflite binary
+*.png binary
+*.ico binary
+*.woff2 binary

@@ -1,0 +1,11 @@
+{
+  "id": "spud",
+  "name": "Spud",
+  "kind": "character",
+  "category": "characters",
+  "description": "A proud potato wearing your eyes and your smile.",
+  "tags": ["food", "potato", "funny"],
+  "swatch": ["#F6D58E", "#B98A58"],
+  "character": { "body": "potato", "color": "#B98A58" },
+  "scene": "butter"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "masq",
+  "productName": "Masq",
+  "version": "1.0.0",
+  "description": "Open-source, offline face lenses for your webcam. Works in Zoom, Discord, Teams and more via the OBS Virtual Camera.",
+  "main": "src/main/main.js",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "npm ci && node node_modules/electron/install.js && node scripts/vendor.mjs",
+    "vendor": "node scripts/vendor.mjs",
+    "start": "node scripts/vendor.mjs && electron .",
+    "check": "node scripts/check.mjs",
+    "icons": "electron scripts/make-icons.js",
+    "test:vcam": "electron scripts/vcam-selftest/main.js",
+    "dist": "node scripts/check.mjs && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "koffi": "3.4.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@mediapipe/tasks-vision": "1.3.0",
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "three": "0.187.0"
+  },
+  "author": "Masq contributors",
+  "homepage": "https://github.com/",
+  "keywords": [
+    "webcam",
+    "face-filter",
+    "virtual-camera",
+    "electron",
+    "mediapipe",
+    "threejs",
+    "open-source"
+  ]
+}
