@@ -25,6 +25,7 @@ const COMPOSITE_FRAG = /* glsl */ `
   uniform sampler2D uBlur; uniform sampler2D uMask; uniform float uHasMask;
   uniform int uMode; uniform int uStyle; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2;
   uniform float uTime; uniform float uAspect;
+  uniform sampler2D uBg; uniform vec2 uBgCrop; uniform float uHasBg; uniform vec3 uKey;
   varying vec2 vUv;
 
   vec3 scene(vec2 uv) {
@@ -73,14 +74,22 @@ const COMPOSITE_FRAG = /* glsl */ `
     vec3 cam = toLinear(texture2D(uVideo, vuv).rgb);
     if (uHasVideo < 0.5) cam = scene(vUv) * 0.6;
     vec3 col = cam;
+    // Alpha marks how much of a pixel is foreground. Only the green screen uses
+    // it: the grade pass puts back an exact key colour wherever alpha is low.
+    float fg = 1.0;
     if (uMode == 3) {
       col = scene(vUv);
     } else if (uMode >= 1) {
-      vec3 bg = uMode == 1 ? blurred(vUv) : scene(vUv);
+      vec3 bg;
+      if (uMode == 1) bg = blurred(vUv);
+      else if (uMode == 4) bg = uHasBg > 0.5 ? toLinear(texture2D(uBg, (vUv - 0.5) * uBgCrop + 0.5).rgb) : scene(vUv);
+      else if (uMode == 5) bg = uKey;
+      else bg = scene(vUv);
       float m = uHasMask > 0.5 ? smoothstep(0.3, 0.75, texture2D(uMask, vuv).r) : 1.0;
       col = mix(bg, cam, m);
+      if (uMode == 5) fg = m;
     }
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, fg);
   }`;
 
 const BLUR_FRAG = /* glsl */ `
@@ -99,9 +108,11 @@ const GRADE_FRAG = /* glsl */ `
   ${GLSL_COMMON}
   uniform sampler2D uScene; uniform int uGrade; uniform float uGrain; uniform float uVignette;
   uniform float uFlicker; uniform float uTime; uniform float uAspect;
+  uniform float uKeyed; uniform vec3 uKeySrgb;
   varying vec2 vUv;
   void main() {
-    vec3 c = toSrgb(texture2D(uScene, vUv).rgb);
+    vec4 src = texture2D(uScene, vUv);
+    vec3 c = toSrgb(src.rgb);
     float l = dot(c, vec3(0.299, 0.587, 0.114));
     if (uGrade == 1) { c = vec3(smoothstep(0.02, 0.98, l)); c = mix(c, c * vec3(0.96, 0.98, 1.04), 0.6); }
     else if (uGrade == 2) { float s = smoothstep(0.03, 0.97, l); c = mix(vec3(0.16, 0.09, 0.05), vec3(1.0, 0.93, 0.8), s); }
@@ -120,6 +131,9 @@ const GRADE_FRAG = /* glsl */ `
     vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
     c *= mix(1.0, smoothstep(1.05, 0.25, length(p)), uVignette);
     c += (hash12(vUv * vec2(1920.0, 1080.0) + fract(uTime * 7.31) * 91.0) - 0.5) * uGrain * 0.16;
+    // Green screen: the background must stay one flat colour so other apps can
+    // key it out, whatever look the lens gives the person.
+    if (uKeyed > 0.5) c = mix(uKeySrgb, c, smoothstep(0.02, 0.6, src.a));
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
   }`;
 
@@ -216,6 +230,10 @@ function quad(material) {
   return m;
 }
 
+// A standard chroma-key green (sRGB 0–1).
+const KEY_GREEN_SRGB = [0, 177 / 255, 64 / 255];
+const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
 const hexVec = (hex) => {
   const c = new THREE.Color(hex);
   return new THREE.Vector3(c.r, c.g, c.b); // linear
@@ -237,6 +255,8 @@ export class Stage {
     this.background = 'camera';
     this.compare = false;
     this.videoTexture = null;
+    this.bgTexture = null;
+    this.bgSize = { w: 16, h: 9 };
     this.videoSize = { w: 16, h: 9 };
     this._uv = new THREE.Vector2();
     this.center = new THREE.Vector2(0.5, 0.5);
@@ -290,6 +310,10 @@ export class Stage {
         uC2: { value: new THREE.Vector3() },
         uTime: { value: 0 },
         uAspect: { value: 16 / 9 },
+        uBg: { value: placeholder },
+        uBgCrop: { value: new THREE.Vector2(1, 1) },
+        uHasBg: { value: 0 },
+        uKey: { value: new THREE.Vector3(...KEY_GREEN_SRGB.map(srgbToLinear)) },
       },
       depthTest: false,
       depthWrite: false,
@@ -307,6 +331,8 @@ export class Stage {
         uFlicker: { value: 0 },
         uTime: { value: 0 },
         uAspect: { value: 16 / 9 },
+        uKeyed: { value: 0 },
+        uKeySrgb: { value: new THREE.Vector3(...KEY_GREEN_SRGB) },
       },
       depthTest: false,
       depthWrite: false,
@@ -457,6 +483,30 @@ export class Stage {
     this.compMat.uniforms.uAspect.value = aspect;
     this.gradeMat.uniforms.uAspect.value = aspect;
     this._updateCrop();
+    this._updateBgCrop();
+  }
+
+  /** The user's own background picture or video (cover-fitted), or null. */
+  setBackdrop(el, w, h) {
+    this.bgTexture?.dispose();
+    this.bgTexture = null;
+    if (el) {
+      const tex = el instanceof HTMLVideoElement ? new THREE.VideoTexture(el) : new THREE.CanvasTexture(el);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.minFilter = tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      this.bgTexture = tex;
+      this.bgSize = { w, h };
+    }
+    this.compMat.uniforms.uBg.value = this.bgTexture || this.placeholder;
+    this.compMat.uniforms.uHasBg.value = this.bgTexture ? 1 : 0;
+    this._updateBgCrop();
+  }
+
+  _updateBgCrop() {
+    const { w, h } = this.bgSize;
+    const s = Math.max(this.width / w, this.height / h);
+    this.compMat.uniforms.uBgCrop.value.set(this.width / (w * s), this.height / (h * s));
   }
 
   /** @param {HTMLVideoElement|HTMLCanvasElement|null} el */
@@ -744,6 +794,8 @@ export class Stage {
     if (lens?.kind === 'character') u.uMode.value = 3;
     else if (bg === 'camera') u.uMode.value = 0;
     else if (bg === 'blur') u.uMode.value = 1;
+    else if (bg === 'custom') u.uMode.value = 4;
+    else if (bg === 'green') u.uMode.value = 5;
     else u.uMode.value = 2;
     const sc = SCENES[bg] || SCENES.studio;
     u.uStyle.value = sc.style;
@@ -775,6 +827,7 @@ export class Stage {
     g.uVignette.value = grade.vignette;
     g.uFlicker.value = grade.flicker ? 1 : 0;
     g.uTime.value = t;
+    g.uKeyed.value = u.uMode.value === 5 ? 1 : 0;
     r.setRenderTarget(this.finalRT);
     r.render(this.gradeScene, this.quadCam);
 

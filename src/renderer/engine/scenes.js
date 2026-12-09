@@ -20,6 +20,8 @@ export const BACKGROUND_CHOICES = Object.freeze([
   { id: 'midnight', label: 'Midnight' },
   { id: 'dusk', label: 'Dusk' },
   { id: 'aurora', label: 'Aurora' },
+  { id: 'custom', label: 'Your photo or video' },
+  { id: 'green', label: 'Green screen' },
 ]);
 
 export const GRADES = Object.freeze(['none', 'mono', 'sepia', 'cinematic', 'warm', 'cool']);

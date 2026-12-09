@@ -21,6 +21,22 @@ Only the latest release receives security fixes.
 | App integrity | Tampered app files or a supply-chain attack | ASAR integrity validation, SHA-256 pins on every vendored file and model, exact-version deps, install scripts disabled |
 | Microphone, screen, location… | Unwanted permission use | Every permission is denied except the video camera; navigation, pop-ups and downloads are blocked |
 | Lens files | Code smuggled in via content | Lenses are JSON data, checked against a strict allow-list schema; there is no `eval` or dynamic code |
+| Your background picture or video | Leaking where a photo was taken | Photos are redrawn and saved as a new JPEG, which drops EXIF data such as GPS location; files never leave the PC |
+
+## What Masq keeps on your PC
+
+Camera frames are processed in memory and never written to disk. Masq stores only:
+
+- your settings, favourites and last lens (in the app's local storage);
+- the photo or video you chose as your own background, so it is still there next time
+  (in the app's IndexedDB storage). Photos are re-encoded first and are at most 1920 px on
+  the long side; videos are kept as chosen, up to 150 MB;
+- snapshots, only when you take one, saved where you choose (Pictures by default).
+
+Apart from snapshots, all of it lives in `%APPDATA%Masq`. Use **Background → Forget my
+background** to delete the saved background at any time. The installer is set to keep
+`%APPDATA%Masq` when you uninstall, so your settings survive a reinstall; delete that
+folder to remove everything.
 
 ## Hardening in detail
 

@@ -4,6 +4,7 @@ import { HeadPose } from './engine/pose.js';
 import { Source, SourceError, listCameras } from './engine/source.js';
 import { loadLenses } from './engine/lens-schema.js';
 import { SCENES, BACKGROUND_CHOICES } from './engine/scenes.js';
+import { Backdrop, BackdropError } from './engine/backdrop.js';
 
 const $ = (id) => document.getElementById(id);
 const bridge = window.masq || null; // provided by the preload script
@@ -251,43 +252,124 @@ $('fileInput').addEventListener('change', (e) => {
 });
 
 // Background picker
+const backdrop = new Backdrop();
+let backdropThumb = null; // small data: URL of the user's background, for the menu
+
+function menuButton(label, swatchBg, active, onClick) {
+  const item = document.createElement('button');
+  item.className = `menu-item${active ? ' active' : ''}`;
+  item.setAttribute('role', 'menuitem');
+  const sw = document.createElement('span');
+  sw.className = 'swatch';
+  if (swatchBg) sw.style.setProperty('background', swatchBg);
+  const text = document.createElement('span');
+  text.textContent = label;
+  item.append(sw, text);
+  if (active) item.insertAdjacentHTML('beforeend', '<svg class="ic check"><use href="#i-check"/></svg>');
+  item.addEventListener('click', onClick);
+  return item;
+}
+function menuAction(icon, label, onClick) {
+  const item = document.createElement('button');
+  item.className = 'menu-item';
+  item.setAttribute('role', 'menuitem');
+  item.innerHTML = `<svg class="ic"><use href="#${icon}"/></svg>`;
+  item.append(label);
+  item.addEventListener('click', () => {
+    closeMenus();
+    onClick();
+  });
+  return item;
+}
+
 function renderBgMenu() {
   const menu = $('bgMenu');
   menu.replaceChildren();
   for (const b of BACKGROUND_CHOICES) {
-    const item = document.createElement('button');
-    item.className = `menu-item${settings.background === b.id ? ' active' : ''}`;
-    const sw = document.createElement('span');
-    sw.className = 'swatch';
     const sc = SCENES[b.id];
-    if (sc) sw.style.setProperty('background', `linear-gradient(135deg, ${sc.colors[0]}, ${sc.colors[1]})`);
-    else if (b.id === 'blur') sw.style.setProperty('background', 'radial-gradient(circle, #6b6672, #2a272e)');
-    else sw.style.setProperty('background', '#2a272e');
-    const label = document.createElement('span');
-    label.textContent = b.label;
-    item.append(sw, label);
-    if (settings.background === b.id) item.insertAdjacentHTML('beforeend', '<svg class="ic check"><use href="#i-check"/></svg>');
-    item.addEventListener('click', () => {
-      setBackground(b.id);
-      closeMenus();
-    });
-    menu.append(item);
+    let swatch = '#2a272e';
+    if (sc) swatch = `linear-gradient(135deg, ${sc.colors[0]}, ${sc.colors[1]})`;
+    else if (b.id === 'blur') swatch = 'radial-gradient(circle, #6b6672, #2a272e)';
+    else if (b.id === 'green') swatch = '#00B140';
+    else if (b.id === 'custom') swatch = backdropThumb ? `center / cover no-repeat url("${backdropThumb}")` : 'repeating-linear-gradient(45deg, #3a3640 0 4px, #2a272e 4px 8px)';
+    if (b.id === 'custom') menu.appendChild(document.createElement('div')).className = 'menu-sep';
+    menu.append(
+      menuButton(b.id === 'custom' && !backdrop.ready ? 'Your photo or video…' : b.label, swatch, settings.background === b.id, () => {
+        closeMenus();
+        if (b.id === 'custom' && !backdrop.ready) $('bgFileInput').click();
+        else setBackground(b.id);
+      }),
+    );
+  }
+  if (backdrop.ready) {
+    menu.appendChild(document.createElement('div')).className = 'menu-sep';
+    menu.append(menuAction('i-file', 'Change photo or video…', () => $('bgFileInput').click()));
+    menu.append(menuAction('i-x', 'Forget my background', forgetBackdrop));
   }
 }
 function setBackground(id) {
+  if (id === 'custom' && !backdrop.ready) id = 'camera';
   settings.background = id;
   saveSettings();
   stage?.setBackground(id);
   updateBgButton();
   if (id !== 'camera') tracker.ensureSegmenter().catch(() => toast('Background effects are unavailable on this PC.', 'warn'));
 }
+
+function makeBackdropThumb() {
+  const c = document.createElement('canvas');
+  c.width = 48;
+  c.height = 48;
+  const { el, width, height } = backdrop;
+  const s = Math.max(48 / width, 48 / height);
+  try {
+    c.getContext('2d').drawImage(el, (48 - width * s) / 2, (48 - height * s) / 2, width * s, height * s);
+    backdropThumb = c.toDataURL('image/jpeg', 0.8);
+  } catch {
+    backdropThumb = null;
+  }
+}
+function useBackdrop() {
+  stage?.setBackdrop(backdrop.el, backdrop.width, backdrop.height);
+  makeBackdropThumb();
+}
+async function chooseBackdrop(file) {
+  try {
+    const { remembered } = await backdrop.choose(file);
+    useBackdrop();
+    setBackground('custom');
+    if (!remembered) toast('Background set. There was no room to keep it for next time.', 'warn');
+  } catch (err) {
+    const kind = err instanceof BackdropError ? err.kind : 'decode';
+    toast(
+      kind === 'size'
+        ? 'That file is too large. Use a photo under 64 MB or a video under 150 MB.'
+        : 'That file could not be used. Try a JPG, PNG, WebP, MP4 or WebM.',
+      'warn',
+    );
+  }
+}
+async function forgetBackdrop() {
+  await backdrop.forget();
+  stage?.setBackdrop(null);
+  backdropThumb = null;
+  if (settings.background === 'custom') setBackground('camera');
+  toast('Your background was removed from this PC.', 'good');
+}
+$('bgFileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) chooseBackdrop(f);
+});
 function updateBgButton() {
   const isChar = state.lens?.kind === 'character';
   $('bgBtn').disabled = isChar;
   $('bgBtn').style.setProperty('opacity', isChar ? '0.45' : '1');
   $('bgLabel').textContent = isChar
     ? SCENES[state.lens.scene].label
-    : BACKGROUND_CHOICES.find((b) => b.id === settings.background).label;
+    : settings.background === 'custom'
+      ? backdrop.kind === 'video' ? 'Your video' : 'Your photo'
+      : BACKGROUND_CHOICES.find((b) => b.id === settings.background).label;
 }
 $('bgBtn').addEventListener('click', () => {
   if ($('bgBtn').disabled) return;
@@ -752,7 +834,10 @@ async function boot() {
     showState({ icon: 'i-help', title: 'Graphics are unavailable', text: 'Masq needs WebGL 2. Update your graphics driver and restart Masq.', fatal: true });
     return;
   }
+  if (await backdrop.restore()) useBackdrop();
+  else if (settings.background === 'custom') settings.background = DEFAULTS.background;
   stage.setBackground(settings.background);
+  updateBgButton();
   schedule();
 
   bridge?.info().then((i) => ($('version').textContent = `v${i.version}`));

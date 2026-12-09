@@ -240,6 +240,35 @@ function attachDevTools(w) {
   const opt = (name) => (process.argv.find((a) => a.startsWith(`--${name}=`)) || '').split('=')[1];
   const testImage = opt('test-image');
   const testLens = opt('test-lens');
+  // `--test-backdrop=bg.jpg` sets it as "Your photo or video"; `--test-bg=green` picks a background.
+  const testBackdrop = opt('test-backdrop');
+  const testBg = opt('test-bg');
+  if (testBackdrop || testBg) {
+    w.webContents.once('did-finish-load', () => {
+      setTimeout(async () => {
+        // Read in the main process: the app protocol serves no video types.
+        const bytes = testBackdrop ? (await fs.readFile(path.join(__dirname, '..', 'renderer', 'test', path.basename(testBackdrop)))).toString('base64') : '';
+        const type = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' }[path.extname(testBackdrop || '').toLowerCase()] || '';
+        w.webContents.executeJavaScript(`(async () => {
+          const file = ${JSON.stringify(testBackdrop || '')};
+          if (file) {
+            const blob = new Blob([Uint8Array.from(atob('${bytes}'), (c) => c.charCodeAt(0))]);
+            const dt = new DataTransfer();
+            dt.items.add(new File([blob], file, { type: ${JSON.stringify(type)} }));
+            const input = document.getElementById('bgFileInput');
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change'));
+          }
+          const bg = ${JSON.stringify(testBg || '')};
+          if (bg) setTimeout(() => {
+            document.getElementById('bgBtn').click();
+            const label = { green: 'Green screen', custom: 'Your photo or video', camera: 'Camera', blur: 'Blur' }[bg] || bg;
+            [...document.querySelectorAll('#bgMenu .menu-item')].find((b) => b.textContent.trim().startsWith(label))?.click();
+          }, 1500);
+        })()`).catch((err) => console.error('test hook failed', err));
+      }, 3000);
+    });
+  }
   if (testImage || testLens) {
     w.webContents.once('did-finish-load', () => {
       setTimeout(() => {

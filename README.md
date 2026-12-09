@@ -17,8 +17,11 @@ access at all: your camera never leaves the machine.
 - **Real-time 3D tracking.** 478-point face mesh and blendshapes: hats bounce when you raise
   your eyebrows, beards follow your jaw as you talk, and sparkles burst when you open your
   mouth.
-- **Backgrounds.** Keep your room, blur it, or swap it for a studio backdrop. Tracking and
-  segmentation run on your GPU when available, with a CPU fallback.
+- **Backgrounds.** Keep your room, blur it, swap it for a studio backdrop, or put yourself in
+  front of **your own photo or video**. Tracking and segmentation run on your GPU when
+  available, with a CPU fallback.
+- **Green screen.** Puts a flat chroma-key green behind you, so streaming apps can key you out
+  and composite you over anything (in OBS: add a *Chroma Key* filter to the camera source).
 - **Works everywhere.** Output goes to the OBS Virtual Camera device, so any video app can pick
   it up.
 - **Keeps running in the background.** Minimise or close Masq to the tray and the lens stays
